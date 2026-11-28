@@ -13,7 +13,8 @@
  *
  * This wraps document.startViewTransition so those specific rejections carry
  * the exact message React expects. Every other error passes through unchanged,
- * and visible-tab transitions behave exactly as before.
+ * and visible-tab transitions behave exactly as before — except while the
+ * homepage intro overlay is on screen, when they are skipped (see below).
  */
 
 /** Messages React treats as an expected, ignorable skip (react-dom customizeViewTransitionError). */
@@ -40,10 +41,20 @@ if (typeof document !== "undefined" && typeof document.startViewTransition === "
 
   document.startViewTransition = function (this: Document, ...args: Parameters<Document["startViewTransition"]>) {
     const transition = native.apply(this, args);
+    // While the inauguration intro covers the page, a page cross-fade (e.g. from a lazy
+    // 3D scene arriving behind it) would show the homepage through the countdown. No
+    // route change can happen then, so skip it: the DOM update still applies at once.
+    // Our own skip is reported to React as the ignorable "invalid state" skip.
+    const skipped = !!document.querySelector("[data-opening]");
+    const settle = (error: unknown): never => {
+      if (skipped && error instanceof DOMException && error.name === "AbortError") throw new DOMException(IGNORABLE[0], "InvalidStateError");
+      return normalise(error);
+    };
     // One wrapped promise per property, so repeated reads see the same object.
-    const ready = transition.ready.catch(normalise);
-    const finished = transition.finished.catch(normalise);
-    const updateCallbackDone = transition.updateCallbackDone.catch(normalise);
+    const ready = transition.ready.catch(settle);
+    const finished = transition.finished.catch(settle);
+    const updateCallbackDone = transition.updateCallbackDone.catch(settle);
+    if (skipped) transition.skipTransition();
     return new Proxy(transition, {
       get(target, prop) {
         if (prop === "ready") return ready;

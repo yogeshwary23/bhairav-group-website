@@ -278,11 +278,17 @@ export function ScrollBuild({
         idle = ric(mount, { timeout: 4000 });
       }, 2500);
     } else {
-      // Phones (no hero 3D): fetch the scene's code behind the logo intro, then build
-      // the scene the moment the intro hands over. Native touch scrolling runs off the
-      // main thread, so the set-up never holds the page — and it can't delay the intro's
-      // scroll unlock, which a long main-thread task would.
+      // Phones (no hero 3D): fetch the scene's code behind the intro. During the 13 s
+      // inauguration countdown (compositor-only CSS, so main-thread work can't stutter it)
+      // build the scene early — at ~1.5 s, long before the 12.6 s scroll unlock, which a
+      // long main-thread task straddling it would delay — so it is ready when the intro
+      // ends. Without the intro (e.g. returning home), build as soon as the browser is idle.
       void import("@/components/hero/three/HouseScene");
+      if (document.querySelector("[data-opening]")) {
+        wait = window.setTimeout(() => {
+          idle = ric(mount, { timeout: 500 });
+        }, 1500);
+      }
       off = onOpeningDone(() => {
         near.observe(el);
         idle = ric(mount, { timeout: 300 });
@@ -362,7 +368,7 @@ export function ScrollBuild({
                       {/* Backdrop blur only on desktop: over a live WebGL canvas it is re-computed every frame. */}
                       <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 text-[13px] text-white/90 ring-1 ring-white/15 lg:backdrop-blur-md">
                         <span aria-hidden="true" className="size-2 rounded-full bg-magenta shadow-[0_0_10px_#ca0edf]" />
-                        highlighted: {s.highlight}
+                        Highlighted: {s.highlight}
                       </p>
                     </div>
                   );

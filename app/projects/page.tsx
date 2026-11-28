@@ -35,7 +35,7 @@ export default function ProjectsPage() {
         </div>
       </Reveal>
 
-      <CtaBand title="your project, built as you asked" />
+      <CtaBand title="Your project, built as you asked" />
     </main>
   );
 }

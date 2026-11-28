@@ -141,12 +141,15 @@ export function Hero() {
       ref={root}
       id="top"
       data-tone="dark"
-      aria-label="A bhairav group home"
-      className="relative h-svh bg-charcoal text-paper motion-safe:lg:h-[220vh]"
+      aria-label="Bhairav Group home"
+      className="relative bg-charcoal text-paper lg:h-svh motion-safe:lg:h-[220vh]"
     >
-      <div className="sticky top-0 h-svh min-h-140 overflow-hidden">
-        <div data-stage-frame className="absolute inset-0 origin-center overflow-hidden bg-[#141b2b] lg:will-change-transform">
-          <ScenePoster name="hero" loading={desktop && !ready} hidden={ready} eager />
+      {/* Below lg the hero is stacked (picture, then text) instead of one full screen with the text
+          pinned to the bottom — the portrait poster's lower half is empty road, which left a large
+          dark gap between the house and the text. Desktop (lg+) is unchanged. */}
+      <div className="relative overflow-hidden lg:sticky lg:top-0 lg:h-svh lg:min-h-140">
+        <div data-stage-frame className="relative aspect-[645/580] origin-center overflow-hidden bg-[#141b2b] lg:absolute lg:inset-0 lg:aspect-auto lg:will-change-transform">
+          <ScenePoster name="hero" loading={desktop && !ready} hidden={ready} eager imgClassName="object-top lg:object-center" />
           {/* 3D stage (desktop only). Its own <ViewTransition default="none"> so the lazy
               chunk arriving (a Suspense reveal) doesn't run the page cross-fade during the intro. */}
           {desktop && (
@@ -167,25 +170,25 @@ export function Hero() {
           )}
 
           {/* Legibility veils */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(17,17,19,0.95)_0%,rgba(17,17,19,0.7)_28%,transparent_58%)] lg:bg-[linear-gradient(to_right,rgba(17,17,19,0.88)_0%,rgba(17,17,19,0.5)_30%,transparent_52%),linear-gradient(to_top,rgba(17,17,19,0.75)_0%,transparent_28%)]" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(17,17,19)_0%,rgba(17,17,19,0.55)_7%,transparent_16%)] lg:bg-[linear-gradient(to_right,rgba(17,17,19,0.88)_0%,rgba(17,17,19,0.5)_30%,transparent_52%),linear-gradient(to_top,rgba(17,17,19,0.75)_0%,transparent_28%)]" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-linear-to-b from-[rgba(17,17,19,0.55)] to-transparent" />
           <div data-dim aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black opacity-0" />
         </div>
 
         {/* Copy */}
-        <div data-stage className="pointer-events-none absolute inset-0 flex flex-col justify-end px-4 pb-14 sm:px-6 sm:pb-16 lg:invisible lg:justify-center lg:px-10 lg:pb-0">
+        <div data-stage className="pointer-events-none relative flex flex-col px-4 pb-14 pt-1 sm:px-6 sm:pb-16 lg:invisible lg:absolute lg:inset-0 lg:justify-center lg:px-10 lg:pb-0 lg:pt-0">
           <div data-copy className="max-w-xl lg:max-w-[44vw]">
             <p data-fade className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper/80">
               {site.name} <span className="text-magenta">·</span> {site.region}
             </p>
             <h1 data-title className="mt-5 text-[clamp(2.7rem,6.6vw,7.4rem)] font-light leading-[0.92] tracking-[-0.045em] text-white">
-              luxury homes, <br />
+              Luxury homes, <br />
               built from the <br className="hidden sm:block" />
               ground up
             </h1>
             <p data-fade className="mt-6 flex items-center gap-4 text-[clamp(1.25rem,2.1vw,2rem)] font-light leading-tight tracking-[-0.02em] text-white">
               <span aria-hidden="true" className="h-px w-10 shrink-0 bg-magenta sm:w-14" />
-              <span>{site.tagline}</span>
+              <span className="first-letter:uppercase">{site.tagline}</span>
             </p>
             <p data-fade className="mt-5 hidden max-w-sm text-[15px] leading-relaxed text-paper/80 min-[420px]:block">
               Luxury architecture and premium civil construction across Maharashtra — planned with you and built with care, from the first survey to the final handover.
@@ -195,7 +198,7 @@ export function Hero() {
                 href="/projects"
                 className="inline-flex h-12 items-center whitespace-nowrap rounded-full px-5 text-[14px] tracking-wide text-paper ring-1 ring-white/25 backdrop-blur-sm transition-colors duration-300 hover:bg-white/10"
               >
-                view projects
+                View projects
               </Link>
             </div>
           </div>

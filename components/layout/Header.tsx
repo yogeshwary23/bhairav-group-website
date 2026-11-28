@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowUpRight, X } from "lucide-react";
 import { LogoPlate } from "@/components/brand/Logo";
 import { site } from "@/lib/content";
 import { onOpeningDone } from "@/lib/opening";
@@ -17,6 +17,8 @@ export function Header() {
   const [tone, setTone] = useState<Tone>("dark");
   const [condensed, setCondensed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
@@ -57,22 +59,27 @@ export function Header() {
     };
   }, [pathname]);
 
-  // Menu: scroll lock + Escape.
+  // Menu: scroll lock + Escape; focus moves into the drawer and back to the menu button on close.
   useEffect(() => {
     if (!menuOpen) return;
     lockScroll("menu");
+    const opener = menuBtn.current;
+    const focusId = requestAnimationFrame(() => closeBtn.current?.focus({ preventScroll: true }));
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
+      cancelAnimationFrame(focusId);
       unlockScroll("menu");
       window.removeEventListener("keydown", onKey);
+      const now = document.activeElement;
+      if (opener && (!now || now === document.body || document.getElementById("site-menu")?.contains(now))) opener.focus({ preventScroll: true });
     };
   }, [menuOpen]);
 
   // Next keeps hidden routes alive (<Activity>); never return to an open menu.
   useLayoutEffect(() => () => setMenuOpen(false), []);
 
-  const dark = menuOpen || tone === "dark";
+  const dark = tone === "dark";
   const closeMenu = () => setMenuOpen(false);
 
   return (
@@ -87,12 +94,12 @@ export function Header() {
         <div
           aria-hidden="true"
           className={`absolute inset-0 border-b backdrop-blur-xl transition-[background-color,border-color,opacity] duration-500 ${
-            condensed && !menuOpen ? "opacity-100" : "opacity-0"
+            condensed ? "opacity-100" : "opacity-0"
           } ${dark ? "border-white/10 bg-charcoal/72" : "border-ink/8 bg-paper/85"}`}
         />
         <div
           className={`relative flex items-center justify-between gap-6 px-4 transition-[padding] duration-500 ease-out-expo sm:px-6 lg:px-10 ${
-            condensed && !menuOpen ? "py-2.5 lg:py-3" : "pb-2 pt-4 lg:pt-6"
+            condensed ? "py-2.5 lg:py-3" : "pb-2 pt-4 lg:pt-6"
           }`}
         >
           <Link
@@ -100,7 +107,7 @@ export function Header() {
             onClick={closeMenu}
             aria-label={`${site.name} — home`}
             className={`block w-[clamp(96px,8.5vw,136px)] origin-top-left rounded-xl transition-[width,box-shadow] duration-700 ease-out-expo focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-magenta ${
-              condensed && !menuOpen ? "w-[clamp(84px,6.5vw,104px)]" : ""
+              condensed ? "w-[clamp(84px,6.5vw,104px)]" : ""
             } ${
               dark
                 ? "shadow-[0_18px_50px_-18px_rgba(0,0,0,0.75)]"
@@ -153,6 +160,7 @@ export function Header() {
               <ArrowUpRight className="size-4" strokeWidth={1.5} />
             </Link>
             <button
+              ref={menuBtn}
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
               aria-expanded={menuOpen}
@@ -162,14 +170,23 @@ export function Header() {
                 dark ? "bg-white/[0.06] ring-white/15 text-paper" : "bg-white/70 ring-ink/10 text-ink"
               }`}
             >
+              {/* ☰ → ✕: outer lines rotate into a cross, the middle one fades out. */}
               <span
-                className={`absolute h-px w-4 bg-current transition-transform duration-500 ease-out-expo ${
-                  menuOpen ? "rotate-45" : "-translate-y-[3px]"
+                aria-hidden="true"
+                className={`absolute h-[1.5px] w-[18px] rounded-full bg-current transition-transform duration-500 ease-out-expo ${
+                  menuOpen ? "rotate-45" : "-translate-y-[6px]"
                 }`}
               />
               <span
-                className={`absolute h-px w-4 bg-current transition-transform duration-500 ease-out-expo ${
-                  menuOpen ? "-rotate-45" : "translate-y-[3px]"
+                aria-hidden="true"
+                className={`absolute h-[1.5px] w-[18px] rounded-full bg-current transition-[opacity,scale] duration-300 ease-out ${
+                  menuOpen ? "scale-x-0 opacity-0" : "opacity-100"
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`absolute h-[1.5px] w-[18px] rounded-full bg-current transition-transform duration-500 ease-out-expo ${
+                  menuOpen ? "-rotate-45" : "translate-y-[6px]"
                 }`}
               />
             </button>
@@ -177,37 +194,72 @@ export function Header() {
         </div>
       </header>
 
-      {/* Mobile / tablet menu */}
-      <div
-        id="site-menu"
-        inert={!menuOpen}
-        className={`fixed inset-0 z-40 bg-charcoal text-paper transition-[clip-path] duration-[900ms] ease-out-expo lg:hidden ${
-          menuOpen ? "[clip-path:inset(0_0_0_0)]" : "pointer-events-none [clip-path:inset(0_0_100%_0)]"
-        }`}
-      >
-        <div data-lenis-prevent className="flex h-full flex-col justify-between gap-10 overflow-y-auto px-4 pb-8 pt-28 sm:px-6">
-          <ul>
-            {site.nav.map((item, i) => (
-              <li key={item.href} className="overflow-hidden border-b border-white/10">
-                <Link
-                  href={item.href}
-                  onClick={closeMenu}
-                  aria-current={isActive(item.href) ? "page" : undefined}
-                  style={{ transitionDelay: menuOpen ? `${180 + i * 60}ms` : "0ms" }}
-                  className={`flex items-baseline gap-4 py-3.5 text-[clamp(2rem,8.5vw,3.5rem)] font-light leading-none tracking-[-0.03em] transition-[translate,opacity] duration-700 ease-out-expo ${
-                    menuOpen ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
-                  }`}
-                >
-                  <span className="font-mono text-[11px] tracking-[0.18em] text-magenta">0{i + 1}</span>
-                  <span className={isActive(item.href) ? "text-white" : "text-paper/70"}>{item.label}</span>
-                  {isActive(item.href) && <span className="ml-auto size-2 self-center rounded-full bg-magenta" />}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="flex flex-col gap-5">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-grey">{site.tagline}</p>
+      {/* Mobile / tablet menu: a right-side drawer over a dimmed page (tap outside to close). */}
+      <div id="site-menu" inert={!menuOpen} className={`fixed inset-0 z-[60] lg:hidden ${menuOpen ? "" : "pointer-events-none"}`}>
+        <div
+          aria-hidden="true"
+          onClick={closeMenu}
+          className={`absolute inset-0 bg-black/55 transition-opacity duration-500 ${menuOpen ? "opacity-100" : "opacity-0"}`}
+        />
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Site menu"
+          data-lenis-prevent
+          className={`absolute inset-y-0 right-0 flex w-[68vw] min-w-[240px] max-w-[340px] flex-col overflow-y-auto bg-paper text-ink shadow-[-24px_0_60px_-20px_rgba(0,0,0,0.55)] transition-transform duration-500 ease-out-expo motion-reduce:transition-none ${
+            menuOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          {/* Drawer header: official logo + close */}
+          <div className="flex items-center justify-between gap-3 border-b border-ink/10 px-5 py-4">
+            <Link
+              href="/"
+              onClick={closeMenu}
+              aria-label={`${site.name} — home`}
+              className="block w-[88px] rounded-xl shadow-[0_0_0_1px_rgba(14,14,14,0.08)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-magenta"
+            >
+              <LogoPlate />
+            </Link>
+            <button
+              ref={closeBtn}
+              type="button"
+              onClick={closeMenu}
+              aria-label="Close menu"
+              className="grid size-10 shrink-0 place-items-center rounded-full text-ink ring-1 ring-ink/12 transition-colors duration-300 hover:bg-ink/[0.05] hover:text-magenta"
+            >
+              <X className="size-5" strokeWidth={1.6} aria-hidden="true" />
+            </button>
           </div>
+
+          <nav aria-label="Mobile" className="px-5">
+            <ul>
+              {site.nav.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <li key={item.href} className="border-b border-ink/10">
+                    <Link
+                      href={item.href}
+                      onClick={closeMenu}
+                      aria-current={active ? "page" : undefined}
+                      className={`group flex min-h-12 items-center gap-3 py-3 text-[17px] tracking-[-0.005em] transition-colors duration-300 hover:text-magenta ${
+                        active ? "font-medium text-magenta" : "text-ink/80"
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`h-4 w-0.5 shrink-0 rounded-full bg-magenta transition-transform duration-300 ${
+                          active ? "scale-y-100" : "scale-y-0 group-hover:scale-y-100"
+                        }`}
+                      />
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <p className="mt-auto px-5 pb-6 pt-8 font-mono text-[10px] uppercase tracking-[0.18em] text-ink/45">{site.tagline}</p>
         </div>
       </div>
     </>

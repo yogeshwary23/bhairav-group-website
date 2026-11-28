@@ -1,7 +1,7 @@
 import Image, { type StaticImageData } from "next/image";
 import { Reveal } from "@/components/motion/Reveal";
 import { ButtonLink, DemoTag, Eyebrow, gutter } from "@/components/ui/primitives";
-import { principles, site } from "@/lib/content";
+import { principles } from "@/lib/content";
 import residentialImg from "@/public/images/expertise/residential.webp";
 import commercialImg from "@/public/images/expertise/commercial.webp";
 import civilImg from "@/public/images/expertise/civil-engineering.webp";
@@ -99,7 +99,7 @@ export function ExpertiseOverview() {
           <div>
             <Eyebrow className="text-paper">Our expertise</Eyebrow>
             <h2 data-split className="mt-5 text-[clamp(2.6rem,6vw,6rem)] font-light leading-[0.92] tracking-[-0.045em] text-white">
-              what we build
+              What we build
             </h2>
           </div>
           <div data-reveal className="flex flex-col items-start gap-4 lg:items-end">
@@ -112,10 +112,7 @@ export function ExpertiseOverview() {
 
         <CardGrid cards={services} />
 
-        <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-2xl text-[12px] leading-relaxed text-paper/60">
-            Illustrative stock photographs from Pexels, not {site.name} projects.
-          </p>
+        <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-end">
           <ButtonLink href="/expertise" variant="ghost-dark" className="shrink-0 self-start sm:self-auto">
             All services
           </ButtonLink>
@@ -134,7 +131,7 @@ export function WhyUs() {
           <div className="lg:col-span-5">
             <Eyebrow>Why choose us</Eyebrow>
             <h2 data-split className="mt-6 text-[clamp(2.5rem,5.5vw,5.5rem)] font-light leading-[0.95] tracking-[-0.04em]">
-              how we work, and why it matters
+              How we work, and why it matters
             </h2>
           </div>
           <div className="grid gap-px overflow-hidden rounded-3xl bg-ink/10 sm:grid-cols-2 lg:col-span-7">

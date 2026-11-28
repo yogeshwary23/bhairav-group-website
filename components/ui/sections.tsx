@@ -3,7 +3,7 @@ import { site } from "@/lib/content";
 import { Eyebrow, gutter } from "./primitives";
 
 /** Closing call to action (used on the Projects page). */
-export function CtaBand({ title = "let's build what you asked for", note }: { title?: string; note?: string }) {
+export function CtaBand({ title = "Let's build what you asked for", note }: { title?: string; note?: string }) {
   return (
     <Reveal as="section" tone="dark" label="Start your project" className="relative overflow-hidden bg-charcoal text-paper">
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-[40vw] left-1/2 size-[90vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(202,14,223,0.22),transparent)]" />

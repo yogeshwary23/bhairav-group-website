@@ -9,11 +9,14 @@ export function ScenePoster({
   loading,
   hidden,
   eager = false,
+  imgClassName = "",
 }: {
   name: "hero" | "build";
   loading: boolean;
   hidden: boolean;
   eager?: boolean;
+  /** Extra classes for the image, e.g. object-position. */
+  imgClassName?: string;
 }) {
   return (
     <div
@@ -28,7 +31,7 @@ export function ScenePoster({
           decoding="async"
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : "low"}
-          className="absolute inset-0 size-full object-cover"
+          className={`absolute inset-0 size-full object-cover ${imgClassName}`}
         />
       </picture>
       {loading && (

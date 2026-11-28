@@ -8,7 +8,7 @@ export function Journey() {
       headingId="journey-title"
       title={
         <>
-          from vision
+          From vision
           <br />
           to reality
         </>
