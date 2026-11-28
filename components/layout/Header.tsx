@@ -79,7 +79,8 @@ export function Header() {
     <>
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-[translate,opacity] duration-700 ease-out-expo ${
-          revealed ? "" : "pointer-events-none -translate-y-4 opacity-0"
+          // Below lg the header is simply present from the first paint (under the intro) — no entrance motion.
+          revealed ? "" : "lg:pointer-events-none lg:-translate-y-4 lg:opacity-0"
         }`}
       >
         {/* Bar: transparent over the hero, frosted once the page scrolls. */}

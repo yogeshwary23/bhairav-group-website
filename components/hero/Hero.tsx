@@ -2,10 +2,11 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, ViewTransition } from "react";
 import { site } from "@/lib/content";
 import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { onOpeningDone } from "@/lib/opening";
+import { DESKTOP, matches, useMediaQuery } from "@/lib/media";
 import { createHeroState, seg } from "./three/state";
 import { ScenePoster } from "./ScenePoster";
 
@@ -24,10 +25,13 @@ const YAW_LIMIT = 1.7;
  * Section 1 — the finished villa at blue hour, in real-time 3D.
  * Scrolling pushes the camera round the house; dragging (or the view
  * buttons) orbits it. The construction story lives in Section 2.
+ * Below lg (phones, small tablets) the 3D scene is never downloaded: the
+ * rendered still of the same villa is shown, with the copy visible at once.
  */
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const stateRef = useRef(createHeroState(1));
+  const desktop = useMediaQuery(DESKTOP);
   const [ready, setReady] = useState(false);
   const [active, setActive] = useState(true);
   const [view, setView] = useState(0);
@@ -59,27 +63,35 @@ export function Hero() {
         state.kick?.();
       };
 
-      if (!prefersReducedMotion()) {
+      // Scroll-driven camera: desktop only (the section is one screen tall below lg).
+      const mm = gsap.matchMedia();
+      mm.add(`${DESKTOP} and (prefers-reduced-motion: no-preference)`, () => {
         ScrollTrigger.create({
           trigger: root.current,
           start: "top top",
           end: "bottom bottom",
           onUpdate: (self) => apply(self.progress),
         });
-      }
+        return () => apply(0);
+      });
 
       const [title] = q("[data-title]");
       const fades = q("[data-fade]");
       const enter = contextSafe!(() => {
         gsap.set(q("[data-stage]"), { autoAlpha: 1 });
-        if (prefersReducedMotion()) return;
+        // Below lg the copy is already visible from the first paint; don't hide it to animate it in.
+        if (prefersReducedMotion() || !matches(DESKTOP)) return;
         const split = SplitText.create(title, { type: "lines", mask: "lines" });
         gsap
           .timeline({ defaults: { ease: "expo.out" }, onComplete: () => split.revert() })
           .from(split.lines, { yPercent: 110, duration: 1.6, stagger: 0.1 })
           .from(fades, { autoAlpha: 0, y: 14, duration: 1.2, stagger: 0.07 }, "-=1.2");
       });
-      return onOpeningDone(() => document.fonts.ready.then(enter));
+      const off = onOpeningDone(() => document.fonts.ready.then(enter));
+      return () => {
+        off();
+        mm.revert();
+      };
     },
     { scope: root },
   );
@@ -130,24 +142,29 @@ export function Hero() {
       id="top"
       data-tone="dark"
       aria-label="A bhairav group home"
-      className="relative h-[220vh] bg-charcoal text-paper motion-reduce:h-svh"
+      className="relative h-svh bg-charcoal text-paper motion-safe:lg:h-[220vh]"
     >
       <div className="sticky top-0 h-svh min-h-140 overflow-hidden">
-        <div data-stage-frame className="absolute inset-0 origin-center overflow-hidden bg-[#141b2b] will-change-transform">
-          <ScenePoster name="hero" loading={!ready} hidden={ready} eager />
-          {/* 3D stage */}
-          <div
-            className={`absolute inset-0 cursor-grab touch-pan-y transition-opacity duration-[1600ms] ease-out active:cursor-grabbing ${
-              ready ? "opacity-100" : "opacity-0"
-            }`}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-            onPointerLeave={endDrag}
-          >
-            <HouseScene mode="hero" state={stateRef} active={active} onReady={() => setReady(true)} />
-          </div>
+        <div data-stage-frame className="absolute inset-0 origin-center overflow-hidden bg-[#141b2b] lg:will-change-transform">
+          <ScenePoster name="hero" loading={desktop && !ready} hidden={ready} eager />
+          {/* 3D stage (desktop only). Its own <ViewTransition default="none"> so the lazy
+              chunk arriving (a Suspense reveal) doesn't run the page cross-fade during the intro. */}
+          {desktop && (
+            <ViewTransition default="none">
+            <div
+              className={`absolute inset-0 cursor-grab touch-pan-y transition-opacity duration-[1600ms] ease-out active:cursor-grabbing ${
+                ready ? "opacity-100" : "opacity-0"
+              }`}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              onPointerLeave={endDrag}
+            >
+              <HouseScene mode="hero" state={stateRef} active={active} onReady={() => setReady(true)} />
+            </div>
+            </ViewTransition>
+          )}
 
           {/* Legibility veils */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(17,17,19,0.95)_0%,rgba(17,17,19,0.7)_28%,transparent_58%)] lg:bg-[linear-gradient(to_right,rgba(17,17,19,0.88)_0%,rgba(17,17,19,0.5)_30%,transparent_52%),linear-gradient(to_top,rgba(17,17,19,0.75)_0%,transparent_28%)]" />
@@ -156,7 +173,7 @@ export function Hero() {
         </div>
 
         {/* Copy */}
-        <div data-stage className="invisible pointer-events-none absolute inset-0 flex flex-col justify-end px-4 pb-28 sm:px-6 sm:pb-28 lg:justify-center lg:px-10 lg:pb-0">
+        <div data-stage className="pointer-events-none absolute inset-0 flex flex-col justify-end px-4 pb-14 sm:px-6 sm:pb-16 lg:invisible lg:justify-center lg:px-10 lg:pb-0">
           <div data-copy className="max-w-xl lg:max-w-[44vw]">
             <p data-fade className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper/80">
               {site.name} <span className="text-magenta">·</span> {site.region}
@@ -184,8 +201,8 @@ export function Hero() {
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div data-bar className="absolute inset-x-0 bottom-0 px-4 pb-6 sm:px-6 lg:px-10 lg:pb-8">
+        {/* Bottom bar: view controls for the 3D house (desktop only) */}
+        <div data-bar className="absolute inset-x-0 bottom-0 hidden px-4 pb-6 sm:px-6 lg:block lg:px-10 lg:pb-8">
           <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-paper/80">
             <div className="flex min-w-0 items-center gap-4">
               <div role="group" aria-label="View the house from" className="flex shrink-0 rounded-full border border-white/20 bg-black/30 p-1 backdrop-blur-sm">
