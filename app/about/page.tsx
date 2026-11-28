@@ -1,35 +1,18 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Building2, DraftingCompass, Handshake, HardHat, House, ShieldCheck, type LucideIcon } from "lucide-react";
+import { BadgeCheck, DraftingCompass, GraduationCap, Handshake, House, ShieldCheck, type LucideIcon } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { Eyebrow, gutter } from "@/components/ui/primitives";
 import { site } from "@/lib/content";
-import type { StaticImageData } from "next/image";
-import aboutPhoto from "@/public/images/about.png";
 import siteImg from "@/public/images/expertise/structural.webp";
 import interiorImg from "@/public/images/expertise/interior-finishing.webp";
+import founderPhoto from "@/public/images/owner-rushikesh-bhapkar.jpg";
 
 export const metadata: Metadata = {
   title: "About us",
   description:
     "Bhairav Group is a construction company in Maharashtra, India, working across residential, commercial and civil construction with a focus on quality, design and long-term value.",
 };
-
-/**
- * Hero photograph: a real, completed Bhairav Group project. None has been supplied yet,
- * so the frame shows a placeholder. To add one, import it and set e.g.
- *   { src: photo, alt: "Completed residence by Bhairav Group in …" }
- */
-const projectPhoto: { src: StaticImageData; alt: string } | null = {
-  src: aboutPhoto,
-  alt: "A modern two-storey house at dusk with stone-clad walls, timber accents, a glass-railed balcony and a landscaped front garden",
-};
-
-const highlights: { icon: LucideIcon; label: string }[] = [
-  { icon: House, label: "Residential Construction" },
-  { icon: Building2, label: "Commercial Construction" },
-  { icon: HardHat, label: "Civil Engineering" },
-];
 
 /** Shared small mono chip for stock photographs. */
 const photoChip =
@@ -49,6 +32,20 @@ const differentiators: { icon: LucideIcon; title: string; text: string }[] = [
   { icon: House, title: "Personalised Architecture", text: "Functional, modern and region-appropriate designs." },
 ];
 
+/** Founder & Owner. Facts as supplied by the company; do not add unverified claims. */
+const founder = {
+  name: "Rushikesh Vasantrao Bhapkar",
+  credentials: [
+    { icon: GraduationCap, label: "BE – Civil Engineer" },
+    { icon: BadgeCheck, label: "Government Registered Civil Works Contractor" },
+  ] as { icon: LucideIcon; label: string }[],
+  intro: [
+    "Bhairav Group was founded by Rushikesh Vasantrao Bhapkar, a Civil Engineering professional and Government Registered Civil Works Contractor, with a vision to deliver reliable, quality-driven and professionally managed construction solutions.",
+    "As the Founder & Owner of Bhairav Group, he leads the company with a strong focus on engineering quality, practical planning, transparent communication and dependable execution.",
+    "His vision is to build lasting relationships through quality construction work, responsible project management and a commitment to turning every client's vision into reality.",
+  ],
+};
+
 const vision = [
   {
     k: "Our vision",
@@ -65,69 +62,73 @@ const vision = [
 export default function AboutPage() {
   return (
     <main className="bg-charcoal text-paper">
-      {/* 01 — Hero */}
-      <Reveal as="section" tone="dark" label="About Bhairav Group" className="relative overflow-hidden">
+      {/* 01 — Meet the founder (first section, directly under the header) */}
+      <Reveal as="section" tone="dark" label="Meet the founder" className="relative overflow-hidden">
         <div aria-hidden="true" className="sheet-grid pointer-events-none absolute inset-0 text-white/[0.03]" />
-        <div className={`relative ${gutter} grid items-center gap-12 pb-16 pt-32 sm:pt-36 lg:grid-cols-12 lg:gap-8 lg:pb-20 lg:pt-36 xl:gap-12`}>
+        <div aria-hidden="true" className="pointer-events-none absolute -left-[25vw] top-1/2 size-[70vw] -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(202,14,223,0.14),transparent)] lg:size-[50vw]" />
+        <div className={`relative ${gutter} grid items-center gap-12 pb-16 pt-32 sm:pt-36 lg:grid-cols-12 lg:gap-10 lg:pb-24 lg:pt-36 xl:gap-16`}>
+          {/* Portrait: above the fold now, so it loads first and eases in with CSS (no JS wait). */}
           <div className="lg:col-span-5">
-            <div className="flex items-center gap-4">
-              <Eyebrow n="01" className="opacity-90">
-                About Bhairav Group
-              </Eyebrow>
-              <span data-reveal aria-hidden="true" className="h-px w-10 bg-magenta" />
-            </div>
-            <h1 data-split className="mt-6 text-[clamp(2.75rem,5vw,5.25rem)] font-light leading-[0.98] tracking-[-0.045em] text-white">
-              Built with vision.
-              <br />
-              Created for <span className="font-semibold text-magenta">generations.</span>
-            </h1>
-            <p data-reveal className="mt-7 max-w-xl text-[17px] leading-relaxed text-paper/80 lg:text-[18px]">
-              Bhairav Group is a construction company in Maharashtra, India, working across residential, commercial and civil construction with a focus on quality, design and long-term value.
-            </p>
-            <div data-reveal className="mt-8 border-l-2 border-magenta pl-5">
-              <p className="text-[16px] text-paper/80 lg:text-[17px]">Our tagline and our promise —</p>
-              <p className="mt-1 text-[clamp(1.35rem,1.9vw,1.6rem)] font-medium capitalize tracking-[-0.015em] text-magenta">{site.tagline}.</p>
+            <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[340px] lg:max-w-[420px]">
+              <div aria-hidden="true" className="absolute inset-0 -translate-x-3 translate-y-4 -rotate-2 rounded-[1.75rem] bg-gradient-to-br from-magenta/25 to-magenta/5 ring-1 ring-magenta/50 sm:-translate-x-4 sm:translate-y-5" />
+              <figure className="photo-in relative aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-graphite shadow-[0_30px_80px_-35px_rgba(0,0,0,0.9)] ring-1 ring-magenta/60">
+                <Image
+                  src={founderPhoto}
+                  alt={`${founder.name}, Founder & Owner of Bhairav Group`}
+                  fill
+                  preload
+                  quality={72}
+                  placeholder="blur"
+                  sizes="(min-width: 1024px) 420px, (min-width: 640px) 340px, 300px"
+                  className="object-cover object-[50%_22%]"
+                />
+                <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" />
+                <figcaption className="absolute bottom-4 left-4 rounded-full bg-black/55 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-white/90 ring-1 ring-white/20">
+                  Founder &amp; Owner
+                </figcaption>
+              </figure>
             </div>
           </div>
 
-          <div className="relative lg:col-span-7">
-            {/* Layered, slightly angled frame */}
-            <div className="relative mx-auto max-w-[640px] lg:mr-[clamp(5rem,13vw,12rem)] lg:max-w-none">
-              <div aria-hidden="true" className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgba(202,14,223,0.35),transparent)] blur-3xl" />
-              <div aria-hidden="true" className="absolute inset-0 translate-x-3 translate-y-4 -rotate-3 rounded-[2rem] bg-gradient-to-br from-magenta/25 to-magenta/5 ring-1 ring-magenta/50 sm:translate-x-5 sm:translate-y-6" />
-              <figure className="photo-in relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-graphite shadow-[0_30px_80px_-35px_rgba(0,0,0,0.9)] ring-1 ring-magenta/70">
-                {projectPhoto ? (
-                  <Image src={projectPhoto.src} alt={projectPhoto.alt} fill preload quality={72} placeholder="blur" sizes="(min-width: 1024px) 46vw, (min-width: 640px) 640px, 100vw" className="object-cover" />
-                ) : (
-                  /* Slot for a real Bhairav Group project photograph (none supplied yet). */
-                  <div className="absolute inset-0 grid place-items-center bg-[linear-gradient(160deg,#2a1631_0%,#17111b_70%)]">
-                    <div aria-hidden="true" className="sheet-grid absolute inset-0 text-white/[0.05]" />
-                    <div className="relative flex flex-col items-center gap-3 px-6 text-center">
-                      <span className="grid size-16 place-items-center rounded-2xl bg-magenta/15 text-magenta ring-1 ring-magenta/40">
-                        <House className="size-8" strokeWidth={1.25} aria-hidden="true" />
-                      </span>
-                      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-paper/60">Project photograph coming soon</p>
-                    </div>
-                  </div>
-                )}
-              </figure>
+          {/* Introduction */}
+          <div className="lg:col-span-7">
+            <div className="flex items-center gap-4">
+              <Eyebrow n="01" className="opacity-90">
+                Meet the founder
+              </Eyebrow>
+              <span data-reveal aria-hidden="true" className="h-px w-10 bg-magenta" />
+            </div>
+            <h1 data-split className="mt-5 text-[clamp(2.4rem,4.2vw,4rem)] font-light leading-[1.02] tracking-[-0.04em] text-white">
+              The Vision Behind <span className="font-semibold text-magenta">Bhairav Group</span>
+            </h1>
+
+            <div data-reveal className="mt-8">
+              <h2 className="text-[clamp(1.4rem,2vw,1.75rem)] font-medium leading-tight tracking-[-0.015em] text-white">{founder.name}</h2>
+              <p className="mt-1.5 text-[15px] font-medium text-magenta lg:text-[16px]">Founder &amp; Owner</p>
             </div>
 
-            {/* Floating service highlights */}
-            <ul className="relative mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:absolute lg:right-0 lg:top-1/2 lg:mt-0 lg:w-[clamp(13rem,17vw,15.5rem)] lg:-translate-y-[40%] lg:grid-cols-1">
-              {highlights.map(({ icon: Icon, label }) => (
-                <li
-                  key={label}
-                  data-reveal
-                  className="flex items-center gap-3.5 rounded-2xl bg-[#1b1220]/80 p-3 pr-4 ring-1 ring-white/12 backdrop-blur-md transition-[translate,box-shadow] duration-300 hover:-translate-x-1 hover:ring-magenta/60 hover:shadow-[0_10px_30px_-12px_rgba(202,14,223,0.6)] motion-reduce:transition-none motion-reduce:hover:translate-x-0"
-                >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-magenta/20 text-magenta ring-1 ring-magenta/40">
-                    <Icon className="size-5" strokeWidth={1.5} aria-hidden="true" />
+            <ul data-reveal className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
+              {founder.credentials.map(({ icon: Icon, label }) => (
+                <li key={label} className="flex items-center gap-2.5 rounded-full bg-white/[0.04] py-1.5 pl-1.5 pr-4 ring-1 ring-white/12">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-magenta/15 text-magenta ring-1 ring-magenta/35">
+                    <Icon className="size-4" strokeWidth={1.6} aria-hidden="true" />
                   </span>
-                  <span className="text-[15px] font-medium leading-snug text-white">{label}</span>
+                  <span className="text-[14px] leading-snug text-paper/85">{label}</span>
                 </li>
               ))}
             </ul>
+
+            <div className="mt-8 max-w-2xl space-y-4 text-[16px] leading-relaxed text-paper/75 lg:text-[17px]">
+              {founder.intro.map((para) => (
+                <p key={para.slice(0, 24)} data-reveal>
+                  {para}
+                </p>
+              ))}
+            </div>
+
+            <p data-reveal className="mt-8 border-l-2 border-magenta pl-5 text-[clamp(1.25rem,1.8vw,1.5rem)] font-medium tracking-[-0.015em] text-white">
+              Building with Purpose. <span className="text-magenta">Delivering with Trust.</span>
+            </p>
           </div>
         </div>
       </Reveal>

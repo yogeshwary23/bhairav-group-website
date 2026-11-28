@@ -101,7 +101,10 @@ function Rig({ mode, drift: allowDrift }: { mode: SceneMode; drift: boolean }) {
       st.v = st.vTarget;
       st.yaw = st.yawTarget;
     }
-    const r = k.r * (portrait ? (mode === "hero" ? 1.85 : 2) : 1);
+    // Portrait pulls the camera back; for the build, narrow phones (aspect < ~0.6) a
+    // little further, so the finished house fits the width. Tablets/desktop unchanged.
+    const narrow = mode === "build" && portrait ? Math.min(1.3, Math.max(1, 0.6 / (size.width / size.height))) : 1;
+    const r = k.r * (portrait ? (mode === "hero" ? 1.85 : 2) : 1) * narrow;
     const az = k.az + st.yaw + Math.sin(d.phase) * d.amp + st.px * 0.035;
     camera.position.set(Math.sin(az) * r + 0.5, k.h + st.py * 0.3 + (portrait && mode === "hero" ? 3 : 0), Math.cos(az) * r);
     target.current.set(0.5, k.ty, 0.5);
