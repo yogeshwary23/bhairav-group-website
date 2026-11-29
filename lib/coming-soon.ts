@@ -6,10 +6,20 @@
  * /api/enquiry) stays in the codebase untouched and is served again as soon as this
  * is switched off.
  *
- * To launch the full website: set COMING_SOON_ENABLED to false (or delete this file
- * and proxy.ts), then build and deploy.
+ * It switches off by itself at COMING_SOON_UNTIL (midnight IST on 1 December 2026):
+ * from that moment every request gets the full website, with no deploy needed.
+ * To launch earlier, set COMING_SOON_ENABLED to false (or delete this file and
+ * proxy.ts), then build and deploy.
  */
 export const COMING_SOON_ENABLED = true;
+
+/** Official launch: 1 December 2026, 00:00 India Standard Time (UTC+05:30). */
+export const COMING_SOON_UNTIL = Date.parse("2026-12-01T00:00:00+05:30");
+
+/** True while the Coming Soon page should be shown instead of the website. */
+export function comingSoonActive(now = Date.now()) {
+  return COMING_SOON_ENABLED && now < COMING_SOON_UNTIL;
+}
 
 /** Local preview of this page while the dev server keeps serving the full site. */
 export const COMING_SOON_PREVIEW_PATH = "/coming-soon";
@@ -239,5 +249,12 @@ export const comingSoonHtml = `<!doctype html>
 
     <footer class="rise" style="--i:8">© 2026 Bhairav Group. All Rights Reserved.</footer>
   </main>
+  <script>
+    // At launch, a page left open reloads into the full website (small random delay spreads the reloads).
+    (function () {
+      var wait = ${COMING_SOON_UNTIL} - Date.now();
+      if (wait > 0 && wait < 2147483647) setTimeout(function () { location.reload(); }, wait + 1000 + Math.random() * 4000);
+    })();
+  </script>
 </body>
 </html>`;

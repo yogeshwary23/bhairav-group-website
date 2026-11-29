@@ -1,19 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { COMING_SOON_ENABLED, COMING_SOON_PREVIEW_PATH, comingSoonHtml } from "@/lib/coming-soon";
+import { COMING_SOON_PREVIEW_PATH, comingSoonActive, comingSoonHtml } from "@/lib/coming-soon";
 
 /**
- * TEMPORARY — pre-launch "Coming Soon" mode. Remove this file (and lib/coming-soon.ts),
- * or set COMING_SOON_ENABLED to false, to serve the full website again.
+ * TEMPORARY — pre-launch "Coming Soon" mode. It ends by itself at the launch time in
+ * lib/coming-soon.ts; remove this file (and lib/coming-soon.ts) after launch.
  *
- * In production every page URL is answered with the Coming Soon page. The contact
- * form API, Next.js assets and public files (logo, images, favicon) are excluded by
- * the matcher and keep working. The local dev server keeps the full site; the page
- * can be previewed there at /coming-soon.
+ * In production, until launch, every page URL is answered with the Coming Soon page.
+ * The contact form API, Next.js assets and public files (logo, images, favicon) are
+ * excluded by the matcher and keep working. The local dev server keeps the full site;
+ * the page can be previewed there at /coming-soon.
  */
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const preview = pathname === COMING_SOON_PREVIEW_PATH;
-  const active = COMING_SOON_ENABLED && process.env.NODE_ENV === "production";
+  const production = process.env.NODE_ENV === "production";
+  const preview = !production && request.nextUrl.pathname === COMING_SOON_PREVIEW_PATH;
+  const active = production && comingSoonActive();
 
   if (!active && !preview) return NextResponse.next();
   if (request.method !== "GET" && request.method !== "HEAD") {
