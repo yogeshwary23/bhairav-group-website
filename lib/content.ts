@@ -46,8 +46,8 @@ export const site = {
     /** Official WhatsApp number in international format, e.g. "919876543210". The CTA renders only when set. */
     whatsapp: null as string | null,
   },
-  /** Add official profile URLs here; nothing renders until one exists. */
-  social: [] as { label: string; href: string }[],
+  /** Official social profiles, shown in the footer. */
+  social: [{ label: "Instagram", href: "https://www.instagram.com/bhairav_group_official/" }] as { label: string; href: string }[],
   /** Server route that emails inquiries (see app/api/enquiry/route.ts for the required configuration). */
   enquiryEndpoint: "/api/enquiry",
 } as const;

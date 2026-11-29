@@ -14,10 +14,6 @@ export const metadata: Metadata = {
     "Bhairav Group is a construction company in Maharashtra, India, working across residential, commercial and civil construction with a focus on quality, design and long-term value.",
 };
 
-/** Shared small mono chip for stock photographs. */
-const photoChip =
-  "absolute bottom-3 left-3 rounded-full bg-black/50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-white/85 ring-1 ring-white/20";
-
 const steps = [
   { t: "Brief & survey", d: "Your needs, plot, budget and timeline, agreed in writing." },
   { t: "Design & estimate", d: "Plans, elevations, structure and costs settled on paper." },
@@ -166,7 +162,6 @@ export default function AboutPage() {
                     sizes="(min-width: 1024px) 31vw, (min-width: 640px) 48vw, 100vw"
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
                   />
-                  <figcaption className={photoChip}>illustrative photograph</figcaption>
                 </figure>
               ))}
             </div>

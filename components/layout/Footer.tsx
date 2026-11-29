@@ -15,6 +15,16 @@ function Column({ title, children, className = "", listClassName = "flex flex-co
 
 const linkCls = "w-fit transition-colors duration-300 hover:text-magenta";
 
+function InstagramIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+      <circle cx="12" cy="12" r="4.25" />
+      <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 /** Compact site footer: brand, navigation, services and contact in one band. */
 export function Footer() {
   const { contact } = site;
@@ -70,9 +80,19 @@ export function Footer() {
               <p>GSTIN: {contact.gstin}</p>
               <p>PAN: {contact.pan}</p>
               {site.social.length > 0 && (
-                <div className="flex gap-4">
+                <div className="flex gap-4 pt-1">
                   {site.social.map((s) => (
-                    <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className={linkCls}>
+                    <a
+                      key={s.label}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${s.label} (opens in a new tab)`}
+                      className="group inline-flex w-fit items-center gap-2 transition-colors duration-300 hover:text-magenta"
+                    >
+                      <span className="grid size-9 place-items-center rounded-full bg-magenta text-white ring-1 ring-magenta/30 transition-transform duration-300 group-hover:scale-105">
+                        <InstagramIcon />
+                      </span>
                       {s.label}
                     </a>
                   ))}
