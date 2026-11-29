@@ -1,4 +1,6 @@
 import "server-only";
+import net from "node:net";
+import tls from "node:tls";
 import nodemailer, { type Transporter } from "nodemailer";
 import { site } from "@/lib/content";
 import { LABELS, normalisePhone, type Field, type Values } from "@/lib/enquiry";
@@ -25,21 +27,54 @@ export function missingMailEnv() {
 
 let transport: Transporter | null = null;
 
+const CONNECTION_TIMEOUT = 10_000;
+
+type SocketCallback = (err: Error | null, options?: { connection: net.Socket; secured?: boolean }) => void;
+
+/**
+ * Opens the SMTP socket by host name.
+ *
+ * Left to itself, nodemailer resolves the host and connects to the bare IP address. Cloudflare
+ * Workers refuse a TLS socket to a bare IP ("proxy request failed, cannot connect to the specified
+ * address"), so every send from production failed while the same code worked locally. Connecting by
+ * name works on Workers and in Node alike, and TLS still verifies the server certificate.
+ */
+function openSocket(host: string, port: number, secure: boolean, callback: SocketCallback) {
+  let done = false;
+  const finish = (err: Error | null, socket?: net.Socket) => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    if (err) {
+      socket?.destroy();
+      return callback(err);
+    }
+    callback(null, { connection: socket!, secured: secure });
+  };
+  const socket: net.Socket = secure
+    ? tls.connect({ host, port, servername: host }, () => finish(null, socket))
+    : net.connect({ host, port }, () => finish(null, socket));
+  socket.once("error", (err) => finish(err, socket));
+  const timer = setTimeout(() => finish(Object.assign(new Error("Connection timeout"), { code: "ETIMEDOUT" }), socket), CONNECTION_TIMEOUT);
+}
+
 function getTransport() {
   if (!transport) {
+    const host = process.env.SMTP_HOST!.trim();
     const port = Number(process.env.SMTP_PORT);
     const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE.trim().toLowerCase() === "true" : port === 465;
     transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST!.trim(),
+      host,
       port,
       secure,
       // Without implicit SSL (e.g. port 587), insist on STARTTLS — never send credentials in plain text.
       requireTLS: !secure,
       auth: { user: process.env.SMTP_USER!.trim(), pass: process.env.SMTP_PASS! },
-      connectionTimeout: 10_000,
+      connectionTimeout: CONNECTION_TIMEOUT,
       greetingTimeout: 10_000,
       socketTimeout: 20_000,
-    });
+      getSocket: (_options: unknown, callback: SocketCallback) => openSocket(host, port, secure, callback),
+    } as Parameters<typeof nodemailer.createTransport>[0]);
   }
   return transport;
 }
@@ -123,8 +158,15 @@ export async function sendEnquiryEmail(v: Values) {
 
 /** Safe, credential-free description of an SMTP error for server logs. */
 export function describeMailError(error: unknown) {
-  const e = error as { code?: string; responseCode?: number; command?: string };
-  return [e?.code, e?.responseCode, e?.command].filter(Boolean).join(" ") || "unknown error";
+  const e = error as { code?: string; responseCode?: number; command?: string; message?: string };
+  // The message says *why* (e.g. refused, reset, TLS failure). Strip the mailbox login and
+  // password in case a server ever echoes them, keep it on one line and short.
+  let message = typeof e?.message === "string" ? e.message : "";
+  for (const secret of [process.env.SMTP_PASS, process.env.SMTP_USER?.trim()]) {
+    if (secret) message = message.split(secret).join("[redacted]");
+  }
+  message = message.replace(/\s+/g, " ").trim().slice(0, 200);
+  return [e?.code, e?.responseCode, e?.command, message && `— ${message}`].filter(Boolean).join(" ") || "unknown error";
 }
 
 /**

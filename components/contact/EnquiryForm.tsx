@@ -27,6 +27,8 @@ type Status =
   | { kind: "sent" }
   /** The server has no email service configured: nothing was delivered. */
   | { kind: "not_configured" }
+  /** Too many inquiries from this connection in a short time: nothing was delivered. */
+  | { kind: "rate_limited" }
   | { kind: "failed" };
 
 const mailtoFor = (v: Values) =>
@@ -82,6 +84,7 @@ export function EnquiryForm() {
       const data = (await res.json().catch(() => null)) as EnquiryResult | null;
       if (res.ok && data?.ok) setStatus({ kind: "sent" });
       else if (data && !data.ok && data.code === "not_configured") setStatus({ kind: "not_configured" });
+      else if (data && !data.ok && data.code === "rate_limited") setStatus({ kind: "rate_limited" });
       else if (data && !data.ok && data.code === "invalid" && data.errors) {
         setErrors(data.errors);
         setStatus({ kind: "invalid" });
@@ -151,15 +154,17 @@ export function EnquiryForm() {
         </div>
       )}
 
-      {(status.kind === "not_configured" || status.kind === "failed") && (
+      {(status.kind === "not_configured" || status.kind === "rate_limited" || status.kind === "failed") && (
         <div ref={result} tabIndex={-1} role="alert" className="mb-4 rounded-xl bg-[#fff7e6] p-4 text-[14px] leading-relaxed text-[#6b4a10] ring-1 ring-[#f0d9a6] outline-none">
           <p className="font-medium">
-            {status.kind === "not_configured" ? "Your inquiry has not been sent." : "Your inquiry couldn't be sent."}
+            {status.kind === "failed" ? "Your inquiry couldn't be sent." : "Your inquiry has not been sent."}
           </p>
           <p className="mt-1">
             {status.kind === "not_configured"
               ? "Online delivery isn't set up on this website yet. You can send the same details by email instead:"
-              : "Something went wrong while sending. Please try again, or send the same details by email:"}
+              : status.kind === "rate_limited"
+                ? "Several inquiries were sent from this connection in a short time. Please wait a few minutes and try again, or send the same details by email:"
+                : "Something went wrong while sending. Please try again, or send the same details by email:"}
           </p>
           <a href={mailtoFor(values)} className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-[13px] text-white transition-colors hover:bg-ink/85">
             <Mail className="size-4" strokeWidth={1.75} aria-hidden="true" />
