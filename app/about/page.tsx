@@ -6,7 +6,7 @@ import { Eyebrow, gutter } from "@/components/ui/primitives";
 import { site } from "@/lib/content";
 import siteImg from "@/public/images/expertise/structural.webp";
 import interiorImg from "@/public/images/expertise/interior-finishing.webp";
-import founderPhoto from "@/public/images/owner-rushikesh-bhapkar.jpg";
+import founderPhoto from "@/public/images/owner-rushikesh-bhapkar1.jpeg";
 
 export const metadata: Metadata = {
   title: "About us",
@@ -37,7 +37,7 @@ const founder = {
   ] as { icon: LucideIcon; label: string }[],
   intro: [
     "Bhairav Group was founded by Rushikesh Vasantrao Bhapkar, a Civil Engineering professional and Government Registered Civil Works Contractor, with a vision to deliver reliable, quality-driven and professionally managed construction solutions.",
-    "As the Founder & Owner of Bhairav Group, he leads the company with a strong focus on engineering quality, practical planning, transparent communication and dependable execution.",
+    "With experience in the civil construction industry since 2018, he leads the company with a strong focus on engineering quality, practical planning, transparent communication and dependable execution.",
     "His vision is to build lasting relationships through quality construction work, responsible project management and a commitment to turning every client's vision into reality.",
   ],
 };

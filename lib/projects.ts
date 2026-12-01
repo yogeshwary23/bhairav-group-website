@@ -12,6 +12,10 @@ export const projectCategories = [
   { id: "water-tank-civil-works", label: "Water Tank & Civil Works" },
   { id: "community-structures", label: "Community Structures" },
   { id: "drainage-and-culvert-works", label: "Drainage & Culvert Works" },
+  { id: "building-construction", label: "Building Construction" },
+  { id: "rcc-concrete-work", label: "RCC / Concrete Work" },
+  { id: "security-cabin-work", label: "Security Cabin Work" },
+  { id: "underground-pipeline-work", label: "Underground Pipeline Work" },
 ] as const;
 
 export type CategoryId = (typeof projectCategories)[number]["id"];
@@ -51,6 +55,7 @@ export const projectPhotos: ProjectPhoto[] = [
   { n: "39", category: "residential-construction", title: "Two-storey house with portico and balcony", ...landscape },
   { n: "40", category: "residential-construction", title: "Multi-storey building with ground-floor frontage", ...landscape },
   { n: "41", category: "residential-construction", title: "Two-storey building with ground-floor shutters", ...landscape },
+  { n: "50", category: "residential-construction", title: "Single-storey house with yellow facade accents: front gate and compound wall", ...P(2000, 1500) },
 
   // Road construction
   { n: "05", category: "road-construction", title: "Cement concrete road with brushed surface", ...portrait, focus: "50% 60%" },
@@ -74,6 +79,7 @@ export const projectPhotos: ProjectPhoto[] = [
   { n: "12", category: "water-tank-civil-works", title: "Circular water tank walls under construction", ...portrait, inProgress: true, focus: "50% 62%" },
   { n: "13", category: "water-tank-civil-works", title: "Circular water tank with outlet taps fitted", ...portrait, inProgress: true, focus: "50% 55%" },
   { n: "14", category: "water-tank-civil-works", title: "Circular water tank, painted", ...portrait, focus: "50% 62%" },
+  { n: "48", category: "water-tank-civil-works", title: "Water tank on a steel stand over a concrete base", ...P(1201, 1600), focus: "50% 50%" },
 
   // Community structures
   { n: "15", category: "community-structures", title: "Open community shelter on a raised plinth", ...landscape },
@@ -88,6 +94,19 @@ export const projectPhotos: ProjectPhoto[] = [
   { n: "36", category: "drainage-and-culvert-works", title: "Culvert crossing with stone side walls", ...landscape, inProgress: true },
   { n: "37", category: "drainage-and-culvert-works", title: "Culvert approach with stone masonry walls", ...landscape, inProgress: true },
   { n: "38", category: "drainage-and-culvert-works", title: "Culvert deck being cured", ...landscape, inProgress: true },
+
+  // Building construction
+  { n: "49", category: "building-construction", title: "Two-storey building in white finish: corner view", ...tall, focus: "50% 45%" },
+
+  // RCC / concrete work
+  { n: "47", category: "rcc-concrete-work", title: "Raised concrete platform with steps beside a boundary wall", ...P(1600, 1201) },
+
+  // Security cabin work
+  { n: "46", category: "security-cabin-work", title: "Security cabin on a raised concrete plinth with steps", ...P(1201, 1600), focus: "50% 32%" },
+
+  // Underground pipeline work
+  { n: "51", category: "underground-pipeline-work", title: "Precast concrete pipes laid in an excavated trench", ...portrait, inProgress: true, focus: "50% 50%" },
+  { n: "52", category: "underground-pipeline-work", title: "Precast manhole chamber with cover in an open trench", ...portrait, inProgress: true, focus: "50% 45%" },
 ];
 
 export const categoryLabel = (id: CategoryId) => projectCategories.find((c) => c.id === id)!.label;

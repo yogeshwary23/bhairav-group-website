@@ -2,11 +2,15 @@
   "project": "Bhairav Group",
   "note": "Actual project photographs supplied by the user. Mild exposure, contrast, color and sharpness adjustments only; no structural changes or generated elements.",
   "categories": {
-    "residential-construction": 16,
+    "residential-construction": 17,
     "road-construction": 15,
-    "water-tank-civil-works": 4,
+    "water-tank-civil-works": 5,
     "community-structures": 6,
-    "drainage-and-culvert-works": 4
+    "drainage-and-culvert-works": 4,
+    "building-construction": 1,
+    "rcc-concrete-work": 1,
+    "security-cabin-work": 1,
+    "underground-pipeline-work": 2
   },
   "photos": {
     "1": {
@@ -233,6 +237,41 @@
       "category": "drainage-and-culvert-works",
       "file": "drainage-and-culvert-works/drainage-and-culvert-works-38.jpg",
       "source": "photo_38.jpg"
+    },
+    "46": {
+      "category": "security-cabin-work",
+      "file": "security-cabin-work/security-cabin-work-46.jpg",
+      "source": "upload 26.jpg"
+    },
+    "47": {
+      "category": "rcc-concrete-work",
+      "file": "rcc-concrete-work/rcc-concrete-work-47.jpg",
+      "source": "upload 27.jpg"
+    },
+    "48": {
+      "category": "water-tank-civil-works",
+      "file": "water-tank-civil-works/water-tank-civil-works-48.jpg",
+      "source": "upload 28.jpg"
+    },
+    "49": {
+      "category": "building-construction",
+      "file": "building-construction/building-construction-49.jpg",
+      "source": "upload 29.jpg (resized to 1500x2000)"
+    },
+    "50": {
+      "category": "residential-construction",
+      "file": "residential-construction/residential-construction-50.jpg",
+      "source": "upload 30.jpg (resized to 2000x1500)"
+    },
+    "51": {
+      "category": "underground-pipeline-work",
+      "file": "underground-pipeline-work/underground-pipeline-work-51.jpg",
+      "source": "upload 31.jpg"
+    },
+    "52": {
+      "category": "underground-pipeline-work",
+      "file": "underground-pipeline-work/underground-pipeline-work-52.jpg",
+      "source": "upload 32.jpg"
     }
   }
 }

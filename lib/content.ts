@@ -39,8 +39,8 @@ export const site = {
     phone: "9096920078",
     address: ["House No. 283/1, Loni Bhapkar,", "Baramati, Pune – 413110,", "Maharashtra, India."],
     addressShort: "House No 283/1, Loni Bhapkar, Baramati, Pune - 413110",
-    gstin: "27CWPB3274M1ZZ",
-    pan: "CWPB3274M",
+    gstin: "27CCWPB3274M1ZZ",
+    pan: "CCWPB3274M",
     /** Google Maps search for the office village. */
     mapQuery: "Loni Bhapkar, Baramati, Pune, Maharashtra 413110",
     /** Official WhatsApp number in international format, e.g. "919876543210". The CTA renders only when set. */
