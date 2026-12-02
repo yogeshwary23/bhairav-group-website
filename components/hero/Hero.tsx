@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState, ViewTransition } from "react";
 import { site } from "@/lib/content";
 import { gsap, ScrollTrigger, SplitText, useGSAP, prefersReducedMotion } from "@/lib/gsap";
-import { onOpeningDone } from "@/lib/opening";
 import { DESKTOP, matches, useMediaQuery } from "@/lib/media";
 import { createHeroState, seg } from "./three/state";
 import { ScenePoster } from "./ScenePoster";
@@ -87,9 +86,10 @@ export function Hero() {
           .from(split.lines, { yPercent: 110, duration: 1.6, stagger: 0.1 })
           .from(fades, { autoAlpha: 0, y: 14, duration: 1.2, stagger: 0.07 }, "-=1.2");
       });
-      const off = onOpeningDone(() => document.fonts.ready.then(enter));
+      let live = true;
+      void document.fonts.ready.then(() => live && enter());
       return () => {
-        off();
+        live = false;
         mm.revert();
       };
     },

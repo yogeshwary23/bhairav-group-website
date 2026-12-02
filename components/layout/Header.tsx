@@ -6,7 +6,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { LogoPlate } from "@/components/brand/Logo";
 import { site } from "@/lib/content";
-import { onOpeningDone } from "@/lib/opening";
 import { lockScroll, unlockScroll } from "@/lib/scroll";
 
 type Tone = "dark" | "light";
@@ -22,11 +21,8 @@ export function Header() {
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
-  // Enter once the opening curtain lifts (or right away on pages without one).
+  // Enter right after the first paint.
   useEffect(() => {
-    if (document.querySelector("[data-opening]")) {
-      return onOpeningDone(() => setRevealed(true));
-    }
     const id = requestAnimationFrame(() => setRevealed(true));
     return () => cancelAnimationFrame(id);
   }, []);

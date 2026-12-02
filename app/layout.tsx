@@ -36,9 +36,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${outfit.variable} ${geistMono.variable} antialiased`}>
       <body className="bg-charcoal font-sans text-paper">
-        {/* Without JS the opening would never lift. */}
+        {/* Without JS the hero copy would never be revealed. */}
         <noscript>
-          <style>{".opening{display:none}[data-stage]{visibility:visible!important}"}</style>
+          <style>{"[data-stage]{visibility:visible!important}"}</style>
         </noscript>
         <ViewTransitionGuard />
         <SmoothScroll>

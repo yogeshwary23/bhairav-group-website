@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, ViewTransition, type ReactNode } from "rea
 import { buildStages } from "@/lib/content";
 import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { DESKTOP, matches } from "@/lib/media";
-import { onOpeningDone } from "@/lib/opening";
 import { createHeroState } from "@/components/hero/three/state";
 import { ScenePoster } from "@/components/hero/ScenePoster";
 
@@ -271,35 +270,22 @@ export function ScrollBuild({
     const cic = window.cancelIdleCallback ?? window.clearTimeout;
     let idle = 0;
     let wait = 0;
-    let off = () => {};
     if (matches(DESKTOP)) {
       near.observe(el);
       wait = window.setTimeout(() => {
         idle = ric(mount, { timeout: 4000 });
       }, 2500);
     } else {
-      // Phones (no hero 3D): fetch the scene's code behind the intro. During the 13 s
-      // inauguration countdown (compositor-only CSS, so main-thread work can't stutter it)
-      // build the scene early — at ~1.5 s, long before the 12.6 s scroll unlock, which a
-      // long main-thread task straddling it would delay — so it is ready when the intro
-      // ends. Without the intro (e.g. returning home), build as soon as the browser is idle.
+      // Phones (no hero 3D): fetch the scene's code and build it as soon as the browser is idle.
       void import("@/components/hero/three/HouseScene");
-      if (document.querySelector("[data-opening]")) {
-        wait = window.setTimeout(() => {
-          idle = ric(mount, { timeout: 500 });
-        }, 1500);
-      }
-      off = onOpeningDone(() => {
-        near.observe(el);
-        idle = ric(mount, { timeout: 300 });
-      });
+      near.observe(el);
+      idle = ric(mount, { timeout: 300 });
     }
     return () => {
       near.disconnect();
       vis.disconnect();
       window.clearTimeout(wait);
       cic(idle);
-      off();
     };
   }, []);
 

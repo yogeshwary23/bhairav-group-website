@@ -2,7 +2,7 @@ import type Lenis from "lenis";
 
 /**
  * Shared smooth-scroll instance plus a reason-counted scroll lock,
- * so the opening sequence and the mobile menu can't unlock each other.
+ * so the mobile menu and the photo viewer can't unlock each other.
  */
 let lenis: Lenis | null = null;
 const locks = new Set<string>();
